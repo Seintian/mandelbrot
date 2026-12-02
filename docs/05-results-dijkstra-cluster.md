@@ -11,7 +11,7 @@
 ## 1. Complete Single-Node Benchmark Summary Table (`dijkstra04`)
 
 | Strategy | Threads | Tile | Median (ms) | Speedup | Efficiency | Min Thread (ms) | Avg Thread (ms) | Max Thread (ms) | Spread (ms) | Imbalance | Match |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
 | `single` | 1 | - | 1782.00 | 1.00× | 100.00% | 1782.00 | 1782.00 | 1782.00 | 0.00 | 1.000 | OK |
 | `static_cyclic_pixels` | 2 | - | 967.56 | 1.84× | 92.09% | 948.19 | 957.83 | 967.46 | 19.26 | 1.010 | OK |
 | `static_cyclic_tiles` | 2 | 16 | 567.52 | 3.14× | 157.00% | 558.94 | 563.16 | 567.37 | 8.43 | 1.007 | OK |
@@ -57,7 +57,7 @@
 Comparing `32×32` and `64×64` tiled strategies against `static_cyclic_pixels` across all 8 Slurm-pinned P-cores:
 
 | Thread ID | `static_cyclic_pixels` (ms) | `static_cyclic_tiles 32×32` (ms) | `dynamic_tiles 32×32` (ms / tiles) | `dynamic_tiles 64×64` (ms / tiles) |
-|---:|---:|---:|---:|---:|
+| ---: | ---: | ---: | ---: | ---: |
 | `tid=0` | 224.34 | 135.76 | 140.79 ms / 1,121 | 140.40 ms / 269 |
 | `tid=1` | 224.40 | 148.54 | 140.79 ms / 1,029 | 140.25 ms / 267 |
 | `tid=2` | 224.93 | 154.09 | 140.76 ms / 1,157 | 140.24 ms / 337 |
@@ -75,11 +75,13 @@ In `dynamic_tiles (32×32)`, all 8 cores finished within **81 microseconds** (`0
 ## 3. Why Tiled Strategies Achieve Superlinear (~158%) Efficiency on Dijkstra
 
 Notice that across 2T, 4T, and 8T:
+
 - `single` takes **`1782.00 ms`** (`1782 core-ms`).
 - `static_cyclic_pixels` scales linearly from `single`: `2×967 = 1935 core-ms`, `4×451 = 1802 core-ms`, `8×227 = 1816 core-ms`.
 - `dynamic_tiles` consumes only **`~1125 core-ms`** (`2×562 = 1124`, `4×281.4 = 1126`, `8×140.6 = 1125`) — **1.58× faster per core** than full-scanline execution!
 
 This 1.58× per-core speedup stems from two synergistic microarchitectural effects on the i9-14900:
+
 1. **L1d/L2 Cache Locality**: A `32×32` tile touches `7 KiB` and a `64×64` tile touches `28 KiB` (fitting completely inside each P-core's `48 KiB` L1d cache), whereas row-major `single` and `static_cyclic_pixels` stream across the `64.5 MiB` framebuffer (`pixels_` + `iterations_`) and cause cache-line false sharing across cores.
 2. **2D Spatial Coherence & Branch Prediction**: Adjacent pixels within a 2D tile share nearly identical escape counts, making the 8×-unrolled loop exit guard (`while (step + 8 <= loop_limit && r2 <= kBailoutSq)`) highly predictable compared to strided pixel traversal.
 
@@ -88,6 +90,7 @@ This 1.58× per-core speedup stems from two synergistic microarchitectural effec
 ## 4. Oversubscription Resilience (16 Threads on 8 P-Cores)
 
 Running **16 threads** on the 8 Slurm-pinned P-cores creates 2× OS oversubscription:
+
 - **`dynamic_tiles (32×32)`** maintains peak throughput (**`140.89 ms`**, **12.65×**, `imbalance = 1.022`), smoothly scaling tile claims between **431** (`tid=15`) and **721** (`tid=5`) to absorb OS preemption.
 - **`static_cyclic_tiles (128×128)`** degrades to **`198.64 ms`** (`imbalance = 1.584`, `100.03 ms` spread).
 - **`static_cyclic_pixels`** degrades to **`245.82 ms`** (`imbalance = 1.201`, `91.73 ms` spread) due to compounded false sharing + preemption.
@@ -97,5 +100,6 @@ Running **16 threads** on the 8 Slurm-pinned P-cores creates 2× OS oversubscrip
 ## 5. Two-Node Distributed Verification (`srun -N 2 -n 2 -c 8`)
 
 Verified on `dijkstra31` (Rank `0/2`) and `dijkstra32` (Rank `1/2`) at `960 × 600`, `max_iter = 1000`, `threads = 8`, `tile = 32`:
+
 - Both nodes auto-detected `SLURM_PROCID`, `SLURM_NTASKS=2`, `SLURM_CPUS_PER_TASK=8` via `ExecutionTopology::detect_host()`.
 - Both nodes verified all 4 strategies bit-for-bit identical (`hash = 0xc7aebb2dced9a461`, `[PASS]`), with `dynamic_tiles` fastest on both nodes (`7.62 ms` / `10.65×` on `dijkstra31`, `10.34 ms` / `12.13×` on `dijkstra32`).

@@ -11,7 +11,7 @@
 ## 1. Complete Benchmark Summary Table
 
 | Strategy | Threads | Tile | Median (ms) | Speedup | Efficiency | Min Thread (ms) | Avg Thread (ms) | Max Thread (ms) | Spread (ms) | Imbalance | Match |
-|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|:---:|
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |
 | `single` | 1 | - | 3422.32 | 1.00× | 100.00% | 3422.32 | 3422.32 | 3422.32 | 0.00 | 1.000 | OK |
 | `static_cyclic_pixels` | 2 | - | 2259.95 | 1.51× | 75.72% | 2138.84 | 2198.29 | 2257.75 | 118.91 | 1.027 | OK |
 | `static_cyclic_tiles` | 2 | 16 | 2326.54 | 1.47× | 73.55% | 1888.64 | 2106.76 | 2324.88 | 436.24 | 1.104 | OK |
@@ -39,7 +39,7 @@
 Comparing per-thread timings at **4 logical threads** (2 physical cores × 2-way SMT) shows how `dynamic_tiles` absorbs both Mandelbrot boundary skew and mobile SMT/thermal variance:
 
 | Thread ID | `static_cyclic_pixels` Time (ms) / Pixels | `static_cyclic_tiles (128×128)` Time (ms) / Tiles | `dynamic_tiles (32×32)` Time (ms) / Tiles |
-|---:|---:|---:|---:|
+| ---: | ---: | ---: | ---: |
 | `tid=0` | 1527.20 ms / 2,304,000 px | 1218.32 ms / 143 tiles | 1430.52 ms / 2,405 tiles |
 | `tid=1` | 1649.11 ms / 2,304,000 px | 1602.67 ms / 143 tiles | 1430.43 ms / 2,386 tiles |
 | `tid=2` | 1425.12 ms / 2,304,000 px | 1774.96 ms / 142 tiles | 1431.82 ms / 2,072 tiles |

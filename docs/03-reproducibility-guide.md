@@ -29,6 +29,7 @@ ctest --test-dir build-local --output-on-failure
 ```
 
 Expected output:
+
 ```text
 1/1 Test #1: correctness_test .................   Passed
 100% tests passed, 0 tests failed out of 1
@@ -80,12 +81,14 @@ This builds with `clang++ -std=c++23`, runs `ctest`, prints an ANSI truecolor pr
 Note: `rsync` is not installed on Dijkstra, so source transfer and result retrieval use `tar` over `ssh`.
 
 ### Step 1 — Deploy Source Tree
+
 ```bash
 tar -C /home/chrst/repos/cpp/mandelbrot --exclude='build-*' --exclude='results' -czf - . \
     | ssh -o BatchMode=yes st234987@slurm.educ.di.unito.it 'mkdir -p ~/mandelbrot && tar -C ~/mandelbrot -xzf -'
 ```
 
 ### Step 2 — Build, Test & Benchmark via Slurm (`srun`)
+
 ```bash
 ssh -o BatchMode=yes st234987@slurm.educ.di.unito.it 'bash ~/mandelbrot/scripts/run_dijkstra_bench.sh'
 ```
@@ -93,6 +96,7 @@ ssh -o BatchMode=yes st234987@slurm.educ.di.unito.it 'bash ~/mandelbrot/scripts/
 `run_dijkstra_bench.sh` executes on an exclusive compute node (`srun -N 1 -n 1 -c 24 --exclusive`), compiles with `g++ 11.5.0 -std=c++20 -O3 -march=native -ffp-contract=off`, runs `ctest`, benchmarks `--thread-list 2,4,8,16 --tile-list 16,32,64,128 --repeats 3`, and performs a 2-node distributed verification (`srun -N 2 -n 2 -c 8`).
 
 ### Step 3 — Fetch Results Locally
+
 ```bash
 mkdir -p results/dijkstra
 ssh -o BatchMode=yes st234987@slurm.educ.di.unito.it 'tar -C ~/mandelbrot/results/dijkstra -czf - .' \

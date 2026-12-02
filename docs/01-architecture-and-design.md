@@ -51,7 +51,7 @@ The core library (`mb_core`) is a header-only `INTERFACE` target in CMake compil
 ## 2. Branchless Mandelbrot Kernel & Workload Model
 
 | Parameter | Default Value | Implementation |
-|---|---|---|
+| --- | --- | --- |
 | Resolution | `3840 × 2400` (`9,216,000` pixels) | `MandelbrotConfig` (`mandelbrot_kernel.hpp`) |
 | Max Iterations | `1000` | `MandelbrotConfig::max_iterations` |
 | Complex Viewport | `center = (-0.5, 0.0)`, `scale_x = 3.2`, `scale_y = 2.0` (`[-2.1, +1.1] × [-1.0, +1.0]`) | `MandelbrotKernel` constructor |
@@ -60,6 +60,7 @@ The core library (`mb_core`) is a header-only `INTERFACE` target in CMake compil
 | Output Formats | ANSI 24-bit half-block (`▀`) stdout, ASCII stdout, PPM (`P6`), PGM (`P5` escape map), 24-bit BMP | `output_formats.hpp` |
 
 ### Branchless Kernel Idioms (`MandelbrotKernel::evaluate_pixel`)
+
 1. **Branchless Cardioid & Period-2 Bulb Fast-Reject**:
    - Evaluates `q = (cr - 0.25)² + ci²`, `in_cardioid = q * (q + cr - 0.25) <= 0.25 * ci²`, and `in_bulb = (cr + 1)² + ci² <= 0.0625`.
    - Combines both with bitwise OR (`|`) and uses conditional select (`cmov`) to set `loop_limit = known_interior ? 0 : max_iter` and `iter = known_interior ? max_iter : 0`, eliminating wasted iterations on the large interior bulbs without introducing an unpredictable data-dependent branch.
@@ -71,7 +72,9 @@ The core library (`mb_core`) is a header-only `INTERFACE` target in CMake compil
    - Maps `μ` through the branchless palette (`clamp01` → `minsd`/`maxsd`, `to_u8_branchless`) and masks interior pixels to pure black `(0, 0, 0)` using a bitwise mask (`-static_cast<int>(escaped)`).
 
 ### Extreme Spatial Workload Heterogeneity
+
 Unlike uniform image filters, the Mandelbrot set exhibits extreme spatial cost variance across the `[-2.1, +1.1] × [-1.0, +1.0]` viewport:
+
 - **Outer background** escapes in `1–8` iterations.
 - **Main cardioid & period-2 bulb** are fast-rejected in `0` loop iterations.
 - **Fractal boundary filaments & mini-brots** run up to all `1000` iterations (`>100×` more expensive than exterior/bulb regions).
@@ -79,6 +82,7 @@ Unlike uniform image filters, the Mandelbrot set exhibits extreme spatial cost v
 This stark, localized cost gradient makes Mandelbrot an ideal stress test for static vs. dynamic parallel scheduling.
 
 ### Determinism & Cross-Compiler Bit-for-Bit Verification
+
 - `-ffp-contract=off` disables compiler-dependent FMA contraction differences between Clang 23 and GCC 11.5.
 - Every scheduling strategy invokes the exact same pure `MandelbrotKernel::evaluate_pixel(x, y)` function writing to disjoint pixel coordinates `(x, y)` in `Image`.
 - Every run is verified against the single-threaded baseline via pixel-by-pixel `Image::compare()` and 64-bit FNV-1a digest (`Image::fnv1a_hash()`).
@@ -88,7 +92,7 @@ This stark, localized cost gradient makes Mandelbrot an ideal stress test for st
 ## 3. Software Engineering Patterns & Modern C++ Idioms
 
 | Pattern / Paradigm | Where Implemented | Purpose & Guarantee |
-|---|---|---|
+| --- | --- | --- |
 | **Type-State Pipeline** | `RenderPipeline<State>` (`pipeline.hpp`) | Enforces `UnconfiguredState → ConfiguredState → RenderedState → VerifiedState` at **compile time** using move-only (`&&`-qualified) transitions and C++20 `requires` clauses. |
 | **Strategy Pattern (Static + Dynamic)** | `SchedulingConcept`, `ISchedulingStrategy` (`strategy.hpp`) | Combines a C++20 `concept` (`static_assert` on every concrete strategy) with a runtime polymorphic interface for CLI dispatch without duplicating kernel logic. |
 | **Factory Pattern** | `make_strategy(std::string_view)` (`pipeline.hpp`) | Centralizes instantiation of `single`, `static_cyclic_pixels`, `static_cyclic_tiles`, and `dynamic_tiles`. |
@@ -101,7 +105,7 @@ This stark, localized cost gradient makes Mandelbrot an ideal stress test for st
 ## 4. Scheduling Strategies Implemented
 
 | Strategy | Work Granularity | Assignment Policy | Key Characteristics |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | `single` | Full image | 1 thread, row-major scanlines | Deterministic baseline (`1.00×`). |
 | `static_cyclic_pixels` | 1 pixel | Pixel `idx` → thread `idx % P` | Good static load balance, but causes severe 64 B cache-line false sharing (`PixelRGB` is 3 B + `uint32_t` iter is 4 B) and destroys 2D spatial coherence. |
 | `static_cyclic_tiles` | `T × T` tile | Tile `k` → thread `k % P` | Zero synchronization overhead and strong L1/L2 locality, but vulnerable to fractal boundary alignment on specific threads and OS/SMT jitter. |

@@ -7,7 +7,7 @@ This document records the hardware, operating system, memory, cache hierarchy, c
 ## 1. Side-by-Side Host Comparison
 
 | Attribute | Local Laptop (`CHRIS-LAPTOP`) | Dijkstra Compute Node (`dijkstra04` / `dijkstra31` / `dijkstra32`) | Dijkstra Login Node (`slurm.labinfo.educ.di.unito.it`) |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | **Role** | Local development & multicore baseline | Slurm compute node (benchmark & distributed verification) | Job submission & Slurm controller |
 | **OS** | CachyOS Linux (rolling, Arch-based) | Rocky Linux 9.8 (Blue Onyx) userspace | Rocky Linux 9.8 (Blue Onyx) |
 | **Kernel** | `Linux 7.3.6-1-cachyos #1 SMP PREEMPT_DYNAMIC x86_64` | `Linux 6.17.0-1032-oem #32-Ubuntu SMP PREEMPT_DYNAMIC x86_64` | `Linux 5.14.0-687.36.1.el9_8.0.1.x86_64` |
@@ -26,6 +26,7 @@ This document records the hardware, operating system, memory, cache hierarchy, c
 ## 2. Cache Hierarchy & Memory Footprint
 
 For `3840 × 2400` (`9,216,000` pixels), `mb::core::Image` allocates:
+
 - `pixels_`: `9,216,000 × 3 B = 27.65 MiB`
 - `iterations_`: `9,216,000 × 4 B = 36.86 MiB`
 - **Total framebuffer footprint**: **`64.51 MiB`** (exceeding L3 cache on both hosts).
@@ -33,16 +34,18 @@ For `3840 × 2400` (`9,216,000` pixels), `mb::core::Image` allocates:
 Coherency line size is **64 bytes** on both hosts (~21.3 `PixelRGB` entries or 16 `uint32_t` iteration counts per cache line).
 
 ### Local Laptop — Intel Core i5-6300U
+
 | Level | Type | Per-Instance Size | Total Size | Associativity | Coherency Line |
-|---|---|---:|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: | ---: |
 | L1d | Data | 32 KiB | 64 KiB (2 instances) | 8-way | 64 B |
 | L1i | Instruction | 32 KiB | 64 KiB (2 instances) | 8-way | 64 B |
 | L2 | Unified | 256 KiB | 512 KiB (2 instances) | 4-way | 64 B |
 | L3 | Unified (shared) | 3 MiB | 3 MiB (1 instance) | 12-way | 64 B |
 
 ### Dijkstra Compute Node — Intel Core i9-14900
+
 | Level | Type | Per-Instance Size | Total Size | Associativity | Coherency Line |
-|---|---|---:|---:|---:|---:|
+| --- | --- | ---: | ---: | ---: | ---: |
 | L1d | Data | 48 KiB (P-core) | 896 KiB (24 instances) | 12-way | 64 B |
 | L1i | Instruction | 32 KiB | 1.3 MiB (24 instances) | 8-way | 64 B |
 | L2 | Unified | 2 MiB (P-core) | 32 MiB (12 instances) | 16-way | 64 B |
@@ -53,7 +56,7 @@ Coherency line size is **64 bytes** on both hosts (~21.3 `PixelRGB` entries or 1
 ## 3. Dijkstra SLURM Cluster Configuration
 
 | Parameter | Value |
-|---|---|
+| --- | --- |
 | **Cluster Name** | `dijkstra` (`slurm 26.05.0`) |
 | **Controller Host** | `slurm.labinfo.educ.di.unito.it` |
 | **Default Partition** | `allnodes` (`36` homogeneous nodes: `dijkstra[01-36]`, `864` total CPUs, `~2.11 TiB` RAM) |
@@ -62,7 +65,9 @@ Coherency line size is **64 bytes** on both hosts (~21.3 `PixelRGB` entries or 1
 | **2-Node Distributed Check Used** | `srun -N 2 -n 2 -c 8` (executed on `dijkstra31` + `dijkstra32`) |
 
 ### Slurm P-Core Affinity Mask Note
+
 Although each `dijkstra` node physically contains an Intel Core i9-14900 with 24 cores (8 P-cores + 16 E-cores) and 32 hardware threads, Slurm's cgroup/affinity mask constrains single-node jobs to the **8 homogeneous physical Performance cores** (`0,2,4,6,8,10,12,14`). Consequently:
+
 - Speedup scales cleanly up to **8 threads**.
 - **16 threads** acts as a **2× oversubscription** stress test on the 8 P-cores, exposing how well each scheduling strategy absorbs OS preemption and uneven CPU quanta.
 - Compiling inside `srun` ensures `-march=native` targets the compute node's Raptor Lake microarchitecture rather than the login node.
