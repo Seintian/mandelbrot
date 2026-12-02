@@ -1,0 +1,8 @@
+build/
+build-*/
+results/**/*.ppm
+results/**/*.pgm
+results/**/*.bmp
+*.ppm
+*.pgm
+*.bmp
