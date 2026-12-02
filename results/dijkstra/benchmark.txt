@@ -1,0 +1,44 @@
+Host topology: hw_threads=32 effective_threads=24 [SLURM rank=0/1 cpus_per_task=24]
+Benchmarking Mandelbrot 3840x2400 max_iter=1000 repeats=3 (median)
+
+Strategy               Threads  Tile  Median(ms)  Speedup   Eff(%)   MinT(ms)   MaxT(ms)   AvgT(ms)     Imbal                Hash  Match
+----------------------------------------------------------------------------------------------------------------------------------------
+single                       1     0     1782.00    1.00x   100.00    1782.00    1782.00    1782.00     1.000  0x8677f92e9c862abc     OK
+static_cyclic_pixels         2     0      967.56    1.84x    92.09     948.19     967.46     957.83     1.010  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2    16      567.52    3.14x   157.00     558.94     567.37     563.16     1.007  0x8677f92e9c862abc     OK
+dynamic_tiles                2    16      565.96    3.15x   157.43     565.89     565.89     565.89     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2    32      565.78    3.15x   157.48     559.33     565.62     562.47     1.006  0x8677f92e9c862abc     OK
+dynamic_tiles                2    32      562.23    3.17x   158.48     562.08     562.12     562.10     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2    64      572.83    3.11x   155.55     549.73     572.70     561.22     1.020  0x8677f92e9c862abc     OK
+dynamic_tiles                2    64      562.09    3.17x   158.52     561.95     562.02     561.98     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2   128      598.74    2.98x   148.81     528.05     598.65     563.35     1.063  0x8677f92e9c862abc     OK
+dynamic_tiles                2   128      560.32    3.18x   159.02     559.75     560.14     559.94     1.000  0x8677f92e9c862abc     OK
+static_cyclic_pixels         4     0      450.59    3.95x    98.87     447.50     450.44     448.82     1.004  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4    16      291.26    6.12x   152.96     269.95     291.14     281.35     1.035  0x8677f92e9c862abc     OK
+dynamic_tiles                4    16      281.59    6.33x   158.21     281.43     281.50     281.47     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4    32      296.83    6.00x   150.09     262.83     296.66     280.64     1.057  0x8677f92e9c862abc     OK
+dynamic_tiles                4    32      281.45    6.33x   158.29     281.26     281.38     281.32     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4    64      321.46    5.54x   138.59     237.65     321.32     286.17     1.123  0x8677f92e9c862abc     OK
+dynamic_tiles                4    64      300.28    5.93x   148.36     300.10     300.21     300.15     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4   128      344.21    5.18x   129.43     255.73     344.04     281.21     1.223  0x8677f92e9c862abc     OK
+dynamic_tiles                4   128      282.17    6.32x   157.89     279.81     281.91     280.51     1.005  0x8677f92e9c862abc     OK
+static_cyclic_pixels         8     0      226.98    7.85x    98.14     224.34     226.62     225.11     1.007  0x8677f92e9c862abc     OK
+static_cyclic_tiles          8    16      152.18   11.71x   146.37     125.14     151.88     141.08     1.077  0x8677f92e9c862abc     OK
+dynamic_tiles                8    16      141.69   12.58x   157.20     141.04     141.20     141.12     1.001  0x8677f92e9c862abc     OK
+static_cyclic_tiles          8    32      161.87   11.01x   137.61     111.02     161.46     141.08     1.144  0x8677f92e9c862abc     OK
+dynamic_tiles                8    32      140.96   12.64x   158.02     140.71     140.79     140.76     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          8    64      157.84   11.29x   141.12     115.44     157.52     140.56     1.121  0x8677f92e9c862abc     OK
+dynamic_tiles                8    64      140.59   12.67x   158.44     140.17     140.40     140.27     1.001  0x8677f92e9c862abc     OK
+static_cyclic_tiles          8   128      175.23   10.17x   127.12     117.76     174.83     140.98     1.240  0x8677f92e9c862abc     OK
+dynamic_tiles                8   128      160.40   11.11x   138.87     136.48     160.17     140.51     1.140  0x8677f92e9c862abc     OK
+static_cyclic_pixels        16     0      245.82    7.25x    45.31     149.34     241.06     200.71     1.201  0x8677f92e9c862abc     OK
+static_cyclic_tiles         16    16      161.74   11.02x    68.86      75.88     161.38     128.86     1.252  0x8677f92e9c862abc     OK
+dynamic_tiles               16    16      141.31   12.61x    78.82     127.51     141.01     137.47     1.026  0x8677f92e9c862abc     OK
+static_cyclic_tiles         16    32      167.33   10.65x    66.56      68.25     161.46     125.75     1.284  0x8677f92e9c862abc     OK
+dynamic_tiles               16    32      140.89   12.65x    79.05     130.71     140.77     137.79     1.022  0x8677f92e9c862abc     OK
+static_cyclic_tiles         16    64      179.03    9.95x    62.21      67.94     172.11     123.39     1.395  0x8677f92e9c862abc     OK
+dynamic_tiles               16    64      141.99   12.55x    78.44     132.54     141.65     137.32     1.032  0x8677f92e9c862abc     OK
+static_cyclic_tiles         16   128      198.64    8.97x    56.07      84.50     184.53     116.48     1.584  0x8677f92e9c862abc     OK
+dynamic_tiles               16   128      163.96   10.87x    67.93     114.47     163.58     131.01     1.249  0x8677f92e9c862abc     OK
+Wrote summary CSV: /usr/home/studenti/st234987/mandelbrot/results/dijkstra/summary.csv
+Wrote thread CSV: /usr/home/studenti/st234987/mandelbrot/results/dijkstra/threads.csv

@@ -1,0 +1,29 @@
+Host topology: hw_threads=4 effective_threads=4
+Benchmarking Mandelbrot 3840x2400 max_iter=1000 repeats=3 (median)
+
+Strategy               Threads  Tile  Median(ms)  Speedup   Eff(%)   MinT(ms)   MaxT(ms)   AvgT(ms)     Imbal                Hash  Match
+----------------------------------------------------------------------------------------------------------------------------------------
+single                       1     0     3422.32    1.00x   100.00    3422.32    3422.32    3422.32     1.000  0x8677f92e9c862abc     OK
+static_cyclic_pixels         2     0     2259.95    1.51x    75.72    2138.84    2257.75    2198.29     1.027  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2    16     2326.54    1.47x    73.55    1888.64    2324.88    2106.76     1.104  0x8677f92e9c862abc     OK
+dynamic_tiles                2    16     2125.22    1.61x    80.52    2124.31    2124.88    2124.59     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2    32     2168.00    1.58x    78.93    2038.38    2167.35    2102.87     1.031  0x8677f92e9c862abc     OK
+dynamic_tiles                2    32     2151.29    1.59x    79.54    2149.22    2149.77    2149.49     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2    64     2428.13    1.41x    70.47    2003.21    2427.04    2215.13     1.096  0x8677f92e9c862abc     OK
+dynamic_tiles                2    64     2199.81    1.56x    77.79    2199.02    2199.53    2199.28     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          2   128     2068.45    1.65x    82.73    1992.20    2068.24    2030.22     1.019  0x8677f92e9c862abc     OK
+dynamic_tiles                2   128     2325.17    1.47x    73.59    2321.00    2324.23    2322.61     1.001  0x8677f92e9c862abc     OK
+static_cyclic_pixels         4     0     1649.76    2.07x    51.86    1392.08    1649.11    1498.37     1.101  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4    16     1624.36    2.11x    52.67    1470.75    1623.51    1557.61     1.042  0x8677f92e9c862abc     OK
+dynamic_tiles                4    16     1526.83    2.24x    56.04    1524.88    1525.14    1525.04     1.000  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4    32     1691.05    2.02x    50.59    1633.45    1688.96    1672.52     1.010  0x8677f92e9c862abc     OK
+dynamic_tiles                4    32     1432.14    2.39x    59.74    1430.20    1431.82    1430.74     1.001  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4    64     1607.32    2.13x    53.23    1431.88    1605.72    1510.45     1.063  0x8677f92e9c862abc     OK
+dynamic_tiles                4    64     1586.90    2.16x    53.92    1582.23    1586.56    1584.69     1.001  0x8677f92e9c862abc     OK
+static_cyclic_tiles          4   128     1775.93    1.93x    48.18    1218.32    1774.96    1506.86     1.178  0x8677f92e9c862abc     OK
+dynamic_tiles                4   128     1924.45    1.78x    44.46    1918.31    1919.19    1918.67     1.000  0x8677f92e9c862abc     OK
+Wrote summary CSV: /home/chrst/repos/cpp/mandelbrot/results/local/summary.csv
+Wrote thread CSV: /home/chrst/repos/cpp/mandelbrot/results/local/threads.csv
+Wrote PPM: /home/chrst/repos/cpp/mandelbrot/results/local/mandelbrot_3840x2400.ppm
+Wrote PGM: /home/chrst/repos/cpp/mandelbrot/results/local/mandelbrot_3840x2400.pgm
+Wrote BMP: /home/chrst/repos/cpp/mandelbrot/results/local/mandelbrot_3840x2400.bmp

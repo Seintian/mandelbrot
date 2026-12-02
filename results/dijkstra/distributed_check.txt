@@ -1,0 +1,14 @@
+=== Rank 0/2 on dijkstra31.labinfo.educ.di.unito.it (CPUS_PER_TASK=8) ===
+=== Rank 1/2 on dijkstra32.labinfo.educ.di.unito.it (CPUS_PER_TASK=8) ===
+Host topology: hw_threads=32 effective_threads=8 [SLURM rank=0/2 cpus_per_task=8]
+Verifying 960x600 max_iter=1000 threads=8 tile=32
+  single               elapsed_ms=    81.15  hash=0xc7aebb2dced9a461  [BASELINE]
+  static_cyclic_pixels elapsed_ms=    14.29  speedup= 5.68x  imbalance=1.014  hash=0xc7aebb2dced9a461  [PASS]
+  static_cyclic_tiles  elapsed_ms=     8.03  speedup=10.10x  imbalance=1.231  hash=0xc7aebb2dced9a461  [PASS]
+  dynamic_tiles        elapsed_ms=     7.62  speedup=10.65x  imbalance=1.152  hash=0xc7aebb2dced9a461  [PASS]
+Host topology: hw_threads=32 effective_threads=8 [SLURM rank=1/2 cpus_per_task=8]
+Verifying 960x600 max_iter=1000 threads=8 tile=32
+  single               elapsed_ms=   125.38  hash=0xc7aebb2dced9a461  [BASELINE]
+  static_cyclic_pixels elapsed_ms=    16.00  speedup= 7.84x  imbalance=1.057  hash=0xc7aebb2dced9a461  [PASS]
+  static_cyclic_tiles  elapsed_ms=    11.45  speedup=10.95x  imbalance=1.246  hash=0xc7aebb2dced9a461  [PASS]
+  dynamic_tiles        elapsed_ms=    10.34  speedup=12.13x  imbalance=1.137  hash=0xc7aebb2dced9a461  [PASS]
